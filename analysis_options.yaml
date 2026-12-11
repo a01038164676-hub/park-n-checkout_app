@@ -1,0 +1,18 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    # 앱 안 백엔드에 넣어 둔 BCrypt 라이브러리 원본 (외부 코드)
+    - lib/backend/vendor/**
+    - build/**
+    - android/**
+  errors:
+    # Flutter 3.47 부터 package:flutter/material.dart 가 "material_ui 패키지로 옮기라"는 안내(deprecated)를 냅니다.
+    # 지도·웹뷰 플러그인이 아직 flutter/material.dart 를 쓰므로 이 앱도 같은 것을 씁니다 (동작에는 문제 없음).
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    prefer_const_constructors: false
+    prefer_const_literals_to_create_immutables: false
+    use_build_context_synchronously: false

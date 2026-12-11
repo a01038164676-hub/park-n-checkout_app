@@ -1,0 +1,44 @@
+name: pnc_app
+description: Park N Checkout 앱 (Flutter) - 주차장 검색·예약·출차 정산. 백엔드도 앱 안(lib/backend)에 있어 PC 서버가 필요 없음.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 날짜·시각 선택 창을 한국어로
+  flutter_localizations:
+    sdk: flutter
+  # 외부 API 호출 (네이버 Geocoding, 토스페이먼츠, Gemini, 공공데이터, 한국교통안전공단)
+  http: ^1.2.0
+  # 로그인 토큰·최근 검색어 저장
+  shared_preferences: ^2.3.0
+  # 메인 화면 네이버 지도 (NCP 콘솔에 Android 패키지 com.pnc.parkncheckout 등록 필요)
+  flutter_naver_map: ^1.4.0
+  # 토스페이먼츠 카드 등록 창
+  webview_flutter: ^4.10.0
+  # 카카오맵 길찾기 등 외부 링크
+  url_launcher: ^6.3.0
+
+  # ---- 앱 안 백엔드 (lib/backend) ----
+  # 휴대폰 안 DB (회원·예약·결제·주차장 데이터)
+  sqflite: ^2.3.0
+  path: ^1.9.0
+  # 설정 파일 (assets/config/*.yml)
+  yaml: ^3.1.2
+  # 로그인 토큰(JWT) 서명
+  crypto: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    # application.yml (설정) + pnc-secret.yml (API 키, git 제외)
+    - assets/config/

@@ -1,0 +1,73 @@
+# =====================================================================
+#  Park N Checkout (PNC) 설정 - 앱 안 백엔드 (lib/backend) 가 읽습니다
+#  - API 키는 같은 폴더의 pnc-secret.yml 에 있습니다 (git 제외 대상)
+#  - 데이터는 휴대폰(에뮬레이터) 안 SQLite 파일 pnc.db 에 저장됩니다
+#  - 값을 바꾸면 앱을 다시 실행(▶)하세요
+# =====================================================================
+pnc:
+  # 토스 결제창이 카드 등록 후 돌아올 가짜 주소 (앱 WebView 가 가로채므로 실제로 열리지 않음)
+  base-url: https://pnc.app
+  jwt:
+    access-token-minutes: 60
+    refresh-token-days: 14
+  sms:
+    # 실제 문자 발송 연동 전까지 인증번호를 응답/로그로 보여줍니다
+    dev-mode: true
+    code-valid-minutes: 5
+  reservation:
+    # 예약 종료 후 출차까지 허용되는 유예 시간(분) - 초과 요금 계산에서 제외
+    grace-minutes: 10
+    # 초과 요금은 주차장마다 공공데이터의 "추가단위시간 / 추가단위요금"으로 계산합니다.
+    # 아래 두 값은 그 정보가 비어 있는 주차장에만 쓰는 대체 기준입니다.
+    #   overtime-unit-fee: 0   -> 그 주차장 1시간 요금에 비례 (예: 시간당 3,000원 -> 5분당 250원)
+    #   overtime-unit-fee: 500 -> 정보가 없는 주차장은 5분당 500원 고정
+    overtime-unit-minutes: 5
+    overtime-unit-fee: 0
+    # 출차 완료·취소·결제 실패 예약은 바로, 그 밖에는 이용 종료 후 이 시간이 지나면 '과거예약조회'로 이동
+    history-after-hours: 6
+    # 공공데이터로 들어온 주차장의 '앱 예약 가능 면수' = 총면수 * ratio (최소 1)
+    reservable-ratio: 0.2
+  discount:
+    # 복합 할인 최대 한도(%)
+    max-rate: 70
+  mail:
+    # true: 아이디/비밀번호 찾기 인증코드를 화면에도 표시 (메일 발송은 아직 연동하지 않음)
+    dev-mode: true
+    code-valid-minutes: 5
+  ui:
+    # AI 검색 분석 안내(키워드 · ①조건 → ②1km → ③정렬)와 검색 결과 제목 아래 설명 줄. 배포 버전은 false(숨김).
+    # 개발 중에 분석 결과를 눈으로 확인하고 싶을 때만 true 로 바꾸고 앱을 다시 실행(▶)
+    show-ai-note: false
+  naver-search:
+    # 장소 이름 -> 좌표 (서울시청, 경복궁 …). 키는 pnc-secret.yml 의 pnc.naver-search.client-id / client-secret
+    # NAVER API HUB (2026-07-31 이후 신규 키). 예전 개발자센터 키면 https://openapi.naver.com/v1/search/local.json
+    local-url: https://naverapihub.apigw.ntruss.com/search/v1/local
+  map:
+    # 메인 지도: naver 또는 google (google 은 pnc-secret.yml 에 pnc.google.maps-key 필요)
+    provider: naver
+  naver:
+    geocode-url: https://maps.apigw.ntruss.com/map-geocode/v2/geocode
+    # 지도 인증 파라미터: 신규 Maps Application 키 = ncpKeyId, 예전(AI·NAVER API) 키 = ncpClientId
+    map-key-param: ncpKeyId
+  toss:
+    api-url: https://api.tosspayments.com
+  gemini:
+    base-url: https://generativelanguage.googleapis.com
+    model: gemini-3.5-flash
+    fallback-model: gemini-3.6-flash
+    timeout-ms: 15000
+  public-data:
+    parking-url: https://api.data.go.kr/openapi/tn_pubr_prkplce_info_api
+    # 앱 시작 시: 끝까지 성공한 동기화 기록이 없거나 resync-days 보다 오래되면 자동으로 받기 (백그라운드, 처음 1~3분)
+    sync-on-startup: true
+    resync-days: 30
+    # 전체 약 1.9만 건 = 1000건씩 19페이지. 데이터가 늘어도 다 받도록 여유 있게
+    sync-max-pages: 50
+    rows-per-page: 1000
+  kotsa:
+    base-url: https://apis.data.go.kr/B553881/Parking_v1
+    facility-path: /PrkSttusInfo
+    realtime-path: /PrkRealtimeInfo
+    realtime-cache-seconds: 60
+    # 서울(11) 주차장에 실시간 잔여면 연결
+    default-sido-cd: "11"
